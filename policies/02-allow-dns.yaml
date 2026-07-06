@@ -1,0 +1,23 @@
+# K8s-SecStack — Policy 02: Allow DNS
+# Permits all pods in the default namespace to reach kube-dns.
+# Without this, name resolution fails under default-deny and every
+# service-by-name connection breaks before it even starts.
+
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: default
+spec:
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP

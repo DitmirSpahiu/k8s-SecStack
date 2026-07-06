@@ -1,0 +1,14 @@
+# K8s-SecStack — Policy 01: Default-Deny
+# Blocks all ingress and egress in the default namespace.
+# This is the Zero Trust baseline: nothing is allowed unless explicitly permitted.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: default
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

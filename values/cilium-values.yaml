@@ -1,0 +1,31 @@
+# K8s-SecStack — Layer 1: Cilium (chaining mode over AWS VPC CNI)
+# Provides network micro-segmentation, L7 policy support, and Hubble observability.
+
+cni:
+  chainingMode: aws-cni
+  exclusive: false
+
+enableIPv4Masquerade: false
+routingMode: native
+endpointRoutes:
+  enabled: true
+
+# Hubble — flow observability and metrics for Prometheus
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - http
+    # Expose Hubble metrics so Prometheus can scrape them
+    serviceMonitor:
+      enabled: true
+      labels:
+        release: monitoring

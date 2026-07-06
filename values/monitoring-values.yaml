@@ -1,0 +1,20 @@
+# K8s-SecStack — Layer 4: Prometheus + Grafana (observability)
+# Enables discovery of ServiceMonitors/PodMonitors from all namespaces
+# and auto-loads dashboards labeled grafana_dashboard=1.
+
+prometheus:
+  prometheusSpec:
+    # Discover ServiceMonitors/PodMonitors regardless of their labels/namespace
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+grafana:
+  # Auto-import dashboards from ConfigMaps labeled grafana_dashboard=1
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  # Default admin password (change in production)
+  adminPassword: prom-operator

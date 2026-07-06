@@ -1,0 +1,50 @@
+# K8s-SecStack — Layer 2: Falco (runtime threat detection)
+# Modern eBPF driver, metrics exposed to Prometheus, and custom Kubernetes rules.
+
+driver:
+  kind: modern_ebpf
+
+tty: true
+
+# Falcosidekick for alert forwarding and web UI
+falcosidekick:
+  enabled: true
+  webui:
+    enabled: true
+
+# Metrics enablement (Falco-side)
+metrics:
+  enabled: true
+  service:
+    create: true
+
+# ServiceMonitor (top-level field, NOT under metrics)
+serviceMonitor:
+  create: true
+  path: /metrics
+  labels:
+    release: monitoring
+
+# Custom rules tailored to common Kubernetes attack patterns
+customRules:
+  custom-k8s-rules.yaml: |-
+    - rule: Shell Spawned in Container
+      desc: A shell was spawned inside a container
+      condition: spawned_process and container and shell_procs
+      output: "Shell spawned in container (user=%user.name container=%container.name pod=%k8s.pod.name)"
+      priority: WARNING
+      tags: [container, shell, mitre_execution]
+
+    - rule: Write to Sensitive Directory
+      desc: Write attempt to sensitive system directory
+      condition: open_write and container and fd.name startswith /etc
+      output: "Write to /etc detected (file=%fd.name pod=%k8s.pod.name)"
+      priority: ERROR
+      tags: [filesystem, mitre_persistence]
+
+    - rule: Privilege Escalation Attempt
+      desc: Detect sudo or su execution in container
+      condition: spawned_process and container and proc.name in (sudo, su)
+      output: "Privilege escalation attempt (proc=%proc.name pod=%k8s.pod.name)"
+      priority: CRITICAL
+      tags: [privilege_escalation, mitre_privilege_escalation]

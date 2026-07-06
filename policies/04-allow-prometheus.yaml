@@ -1,0 +1,23 @@
+# K8s-SecStack — Policy 04: Allow Prometheus scraping
+# Permits Prometheus (in the monitoring namespace) to scrape the Envoy
+# sidecar metrics (port 15090) and Istio sidecar metrics (port 15020)
+# on every pod in the default namespace. Without this, the Istio targets
+# show as DOWN ("context deadline exceeded") under default-deny.
+
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-scrape
+  namespace: default
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "15090"
+              protocol: TCP
+            - port: "15020"
+              protocol: TCP

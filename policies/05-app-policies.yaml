@@ -1,0 +1,49 @@
+# K8s-SecStack — Policy 05: Application traffic policies
+# Demonstrates micro-segmentation on the Online Boutique demo app.
+#
+# IMPORTANT (a practical finding from testing): a connection is only
+# allowed when BOTH sides permit it — egress on the source AND ingress
+# on the destination. An egress-only rule is silently dropped at the
+# destination with "Policy denied" on the ingress direction.
+#
+# This file shows the loadgenerator -> productcatalogservice path as a
+# template. Add further allow rules below for the other paths the
+# application legitimately needs.
+---
+# Egress: allow loadgenerator to reach productcatalogservice
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: loadgenerator-egress-productcatalog
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      app: loadgenerator
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app: productcatalogservice
+    toPorts:
+    - ports:
+      - port: "3550"
+        protocol: TCP
+---
+# Ingress: allow productcatalogservice to accept loadgenerator
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: productcatalog-ingress-loadgenerator
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      app: productcatalogservice
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: loadgenerator
+    toPorts:
+    - ports:
+      - port: "3550"
+        protocol: TCP
